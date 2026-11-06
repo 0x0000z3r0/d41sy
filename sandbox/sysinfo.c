@@ -30,7 +30,8 @@ typedef struct _SYSTEM_MODULE_INFORMATION {
 ULONG64 GetKernelBaseAddress(void)
 {
     HMODULE hNtDll = GetModuleHandleW(L"ntdll.dll");
-    if (!hNtDll) {
+    if (!hNtDll)
+    {
         printf("[-] Failed to get ntdll.dll handle.\n");
         return 0;
     }
@@ -38,7 +39,8 @@ ULONG64 GetKernelBaseAddress(void)
     PNtQuerySystemInformation pNtQuerySystemInformation = 
         (PNtQuerySystemInformation)GetProcAddress(hNtDll, "NtQuerySystemInformation");
         
-    if (!pNtQuerySystemInformation) {
+    if (!pNtQuerySystemInformation)
+    {
         printf("[-] Failed to get NtQuerySystemInformation address.\n");
         return 0;
     }
@@ -48,7 +50,8 @@ ULONG64 GetKernelBaseAddress(void)
     LONG status = pNtQuerySystemInformation(SystemModuleInformation, NULL, 0, &size);
     
     static const LONG STATUS_INFO_LENGTH_MISMATCH = 0xC0000004;
-    if (status != STATUS_INFO_LENGTH_MISMATCH) {
+    if (status == STATUS_INFO_LENGTH_MISMATCH) 
+    {
         printf("[-] Initial NtQuerySystemInformation failed with status: 0x%X\n", status);
         return 0;
     }
@@ -58,10 +61,15 @@ ULONG64 GetKernelBaseAddress(void)
 
     size += 1024;
     PSYSTEM_MODULE_INFORMATION pModInfo = (PSYSTEM_MODULE_INFORMATION)VirtualAlloc(NULL, size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
-    if (!pModInfo) return 0;
+    if (!pModInfo) 
+    {
+        printf("[-] Failed to allocate memory for module information.\n");
+        return 0;
+    }
 
     status = pNtQuerySystemInformation(SystemModuleInformation, pModInfo, size, &size);
-    if (status != 0) {
+    if (status != 0) 
+    {
         printf("[-] Failed to get kernel base address. Status: 0x%X\n", status);
         VirtualFree(pModInfo, 0, MEM_RELEASE);
         return 0;

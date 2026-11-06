@@ -1,3 +1,4 @@
+#include <stdint.h>
 #include <windows.h>
 #include <stdio.h>
 
@@ -14,7 +15,7 @@ typedef struct _MEMORY_OPERATION {
     uint8_t  gap3[16];
 } MEMORY_OPERATION, *PMEMORY_OPERATION;
 
-bool ReadUint8(HANDLE hDevice, uintptr_t address, uint8_t* buffer)
+BOOL ReadUint8(HANDLE hDevice, uintptr_t address, uint8_t* buffer)
 {
     MEMORY_OPERATION operation;
     memset(&operation, 0, sizeof(operation));
@@ -22,13 +23,13 @@ bool ReadUint8(HANDLE hDevice, uintptr_t address, uint8_t* buffer)
     operation.size = sizeof(uint8_t);
     if (!DeviceIoControl(hDevice, 0x80002048, &operation, sizeof(operation), &operation, sizeof(operation), NULL, NULL))
     {
-        return false;
+        return FALSE;
     }
     *buffer = operation.data;
-    return true;
+    return TRUE;
 }
 
-bool ReadUint16(HANDLE hDevice, uintptr_t address, uint16_t* buffer)
+BOOL ReadUint16(HANDLE hDevice, uintptr_t address, uint16_t* buffer)
 {
     MEMORY_OPERATION operation;
     memset(&operation, 0, sizeof(operation));
@@ -36,13 +37,13 @@ bool ReadUint16(HANDLE hDevice, uintptr_t address, uint16_t* buffer)
     operation.size = sizeof(uint16_t);
     if (!DeviceIoControl(hDevice, 0x80002048, &operation, sizeof(operation), &operation, sizeof(operation), NULL, NULL))
     {
-        return false;
+        return FALSE;
     }
     *buffer = operation.data;
-    return true;
+    return TRUE;
 }
 
-bool ReadUint32(HANDLE hDevice, uintptr_t address, uint32_t* buffer)
+BOOL ReadUint32(HANDLE hDevice, uintptr_t address, uint32_t* buffer)
 {
     MEMORY_OPERATION operation;
     memset(&operation, 0, sizeof(operation));
@@ -50,25 +51,25 @@ bool ReadUint32(HANDLE hDevice, uintptr_t address, uint32_t* buffer)
     operation.size = sizeof(uint32_t);
     if (!DeviceIoControl(hDevice, 0x80002048, &operation, sizeof(operation), &operation, sizeof(operation), NULL, NULL))
     {
-        return false;
+        return FALSE;
     }
     *buffer = operation.data;
-    return true;
+    return TRUE;
 }
 
-bool ReadMemory(HANDLE hDevice, uintptr_t address, void* buffer, size_t size)
+BOOL ReadMemory(HANDLE hDevice, uintptr_t address, void* buffer, size_t size)
 {
     for (size_t i = 0; i < size; ++i)
     {
-        if (!ReadUint8(hDevice, address + i, static_cast<uint8_t*>(buffer) + i))
+        if (!ReadUint8(hDevice, address + i, (uint8_t*)buffer + i))
         {
-            return false;
+            return FALSE;
         }
     }
-    return true;
+    return TRUE;
 }
 
-bool WriteUint8(HANDLE hDevice, uintptr_t address, uint8_t value)
+BOOL WriteUint8(HANDLE hDevice, uintptr_t address, uint8_t value)
 {
     MEMORY_OPERATION operation;
     memset(&operation, 0, sizeof(operation));
@@ -77,12 +78,12 @@ bool WriteUint8(HANDLE hDevice, uintptr_t address, uint8_t value)
     operation.data = value;
     if (!DeviceIoControl(hDevice, 0x8000204C, &operation, sizeof(operation), &operation, sizeof(operation), NULL, NULL))
     {
-        return false;
+        return FALSE;
     }
-    return true;
+    return TRUE;
 }
 
-bool WriteUint16(HANDLE hDevice, uintptr_t address, uint16_t value)
+BOOL WriteUint16(HANDLE hDevice, uintptr_t address, uint16_t value)
 {
     MEMORY_OPERATION operation;
     memset(&operation, 0, sizeof(operation));
@@ -91,12 +92,12 @@ bool WriteUint16(HANDLE hDevice, uintptr_t address, uint16_t value)
     operation.data = value;
     if (!DeviceIoControl(hDevice, 0x8000204C, &operation, sizeof(operation), &operation, sizeof(operation), NULL, NULL))
     {
-        return false;
+        return FALSE;
     }
-    return true;
+    return TRUE;
 }
 
-bool WriteUint32(HANDLE hDevice, uintptr_t address, uint32_t value)
+BOOL WriteUint32(HANDLE hDevice, uintptr_t address, uint32_t value)
 {
     MEMORY_OPERATION operation;
     memset(&operation, 0, sizeof(operation));
@@ -105,9 +106,9 @@ bool WriteUint32(HANDLE hDevice, uintptr_t address, uint32_t value)
     operation.data = value;
     if (!DeviceIoControl(hDevice, 0x8000204C, &operation, sizeof(operation), &operation, sizeof(operation), NULL, NULL))
     {
-        return false;
+        return FALSE;
     }
-    return true;
+    return TRUE;
 }
 
 int wmain(int argc, wchar_t* argv[])

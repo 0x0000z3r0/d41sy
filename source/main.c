@@ -7,6 +7,9 @@
 #include "bloom.h"
 #include "filemap.h"
 
+#include "sysinfo.h"
+#include "ntdll.h"
+
 static LONG g_drawnCount = -1;
 
 static void RenderIfNeeded(BOOL force)
@@ -119,6 +122,12 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previousInstance, PWSTR comman
     ReportInfo(L"overlay started");
     OverlayStartup();
     ReportSuccess(L"graphics ready");
+    
+    if (!NtdllStartup())
+    {
+        ReportFail(L"ntdll startup failed");
+    }
+    
     ProcessStartup();
     RenderIfNeeded(TRUE);
 
@@ -126,6 +135,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previousInstance, PWSTR comman
     RegisterHotKey(window, CONFIG_HOTKEY_UP, MOD_CONTROL | MOD_SHIFT, VK_UP);
     RegisterHotKey(window, CONFIG_HOTKEY_DOWN, MOD_CONTROL | MOD_SHIFT, VK_DOWN);
     
+    SysinfoGetKernelBase();
     
     if (!FertilizeDaisy())
     {
@@ -141,7 +151,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previousInstance, PWSTR comman
     {
         FlourishProcess(pid);
     }
-    
+        
     RenderIfNeeded(TRUE);
     SetTimer(window, CONFIG_TIMER_ID, CONFIG_TIMER_MS, NULL);
 
