@@ -8,7 +8,6 @@
 
 static const PCWSTR g_whitelist[] = {
     L"Taskmgr.exe",
-    L"cmd.exe",
     L"explorer.exe",
     L"firefox.exe",
     L"chrome.exe",
@@ -37,8 +36,7 @@ static const PCWSTR g_blacklist[] = {
 };
 
 static const PCWSTR g_requiredPrivileges[] = {
-    L"SeDebugPrivilege",
-    L"SeLoadDriverPrivilege"
+    L"SeChangeNotifyPrivilege"
 };
 
 static BOOL ProcessNameEquals(PCWSTR left, PCWSTR right)
@@ -200,7 +198,11 @@ DWORD ProcessScan(void)
         WCHAR privileges[160];
         ProcessFormatPrivileges(entry.th32ProcessID, privileges, 160);
 
-        BOOL hasReq = ProcessHasPrivileges(entry.th32ProcessID, g_requiredPrivileges, reqCount);
+        BOOL hasReq = TRUE;
+        if (reqCount > 0)
+        {
+            hasReq = ProcessHasPrivileges(entry.th32ProcessID, g_requiredPrivileges, reqCount);
+        }
 
         if (blacklisted)
         {

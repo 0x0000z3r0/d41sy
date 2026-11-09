@@ -1,5 +1,6 @@
 #pragma once
 
+#define CONFIG_REQUIRE_ADMIN 1
 #define CONFIG_ENABLE_OVERLAY 1
 
 #define CONFIG_REPORT_MAPPING_NAME L"Local\\D41SY.Report"

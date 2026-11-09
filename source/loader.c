@@ -28,7 +28,11 @@ BOOL LoadDriver(LPCWSTR serviceName, LPCWSTR driverPath)
         if (GetLastError() == ERROR_SERVICE_EXISTS)
         {
             ReportInfo(L"service already exists, opening it...");
-            hService = OpenServiceW(hSCManager, serviceName, SERVICE_START | DELETE | SERVICE_STOP);
+            hService = OpenServiceW(hSCManager, serviceName, SERVICE_START | DELETE | SERVICE_STOP | SERVICE_CHANGE_CONFIG);
+            if (hService)
+            {
+                ChangeServiceConfigW(hService, SERVICE_NO_CHANGE, SERVICE_NO_CHANGE, SERVICE_NO_CHANGE, driverPath, NULL, NULL, NULL, NULL, NULL, NULL);
+            }
         }
         else
         {

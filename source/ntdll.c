@@ -8,14 +8,14 @@ BOOL NtdllStartup(void)
     HMODULE hNtDll = GetModuleHandleW(L"ntdll.dll");
     if (!hNtDll)
     {
-        ReportFail(L"Failed to get ntdll.dll handle.");
+        ReportFail(L"failed to get ntdll.dll handle.");
         return FALSE;
     }
 
     g_NtQuerySystemInformation = (PNtQuerySystemInformation)GetProcAddress(hNtDll, "NtQuerySystemInformation");
     if (!g_NtQuerySystemInformation)
     {
-        ReportFail(L"Failed to resolve NtQuerySystemInformation.");
+        ReportFail(L"failed to resolve NtQuerySystemInformation.");
         return FALSE;
     }
 

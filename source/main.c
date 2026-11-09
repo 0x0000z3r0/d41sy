@@ -9,6 +9,8 @@
 
 #include "sysinfo.h"
 #include "ntdll.h"
+#include "privilege.h"
+#include "loader.h"
 
 static LONG g_drawnCount = -1;
 
@@ -97,6 +99,16 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previousInstance, PWSTR comman
         CoUninitialize();
         return 1;
     }
+    ReportSuccess(L"============ EARLY BOOT ============");
+
+    if (!RequireAdminPrivilege())
+    {
+#if CONFIG_REQUIRE_ADMIN
+        ReportClose();
+        CoUninitialize();
+        return 1;
+#endif
+    }
 
     HWND window = WindowCreate(instance, OverlayWindowProc);
     if (window == NULL)
@@ -135,8 +147,6 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previousInstance, PWSTR comman
     RegisterHotKey(window, CONFIG_HOTKEY_UP, MOD_CONTROL | MOD_SHIFT, VK_UP);
     RegisterHotKey(window, CONFIG_HOTKEY_DOWN, MOD_CONTROL | MOD_SHIFT, VK_DOWN);
     
-    SysinfoGetKernelBase();
-    
     if (!FertilizeDaisy())
     {
         ReportFail(L"failed to fertilize the daisy");
@@ -152,6 +162,8 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previousInstance, PWSTR comman
         FlourishProcess(pid);
     }
         
+    SysinfoGetKernelBase();
+    
     RenderIfNeeded(TRUE);
     SetTimer(window, CONFIG_TIMER_ID, CONFIG_TIMER_MS, NULL);
 

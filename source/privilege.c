@@ -1,5 +1,7 @@
 #include "privilege.h"
 #include "report.h"
+#include "config.h"
+#include <shellapi.h>
 
 BOOL EnablePrivilege(LPCWSTR privilegeName)
 {
@@ -37,7 +39,7 @@ BOOL EnablePrivilege(LPCWSTR privilegeName)
         return FALSE;
     }
 
-    ReportSuccess(L"Successfully enabled privilege: %ws", privilegeName);
+    ReportSuccess(L"successfully enabled privilege: %ws", privilegeName);
     CloseHandle(hToken);
     return TRUE;
 }
@@ -91,4 +93,50 @@ BOOL ContainsPrivilege(DWORD processId, LPCWSTR privilegeName)
     CloseHandle(token);
     CloseHandle(process);
     return found;
+}
+
+BOOL RequireAdminPrivilege(void)
+{
+    BOOL isElevated = FALSE;
+    HANDLE hToken = NULL;
+
+    if (OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &hToken))
+    {
+        TOKEN_ELEVATION elevation;
+        DWORD size;
+        if (GetTokenInformation(hToken, TokenElevation, &elevation, sizeof(elevation), &size))
+        {
+            isElevated = elevation.TokenIsElevated;
+        }
+        CloseHandle(hToken);
+    }
+
+    if (isElevated)
+    {
+        ReportSuccess(L"the process is already elevated.");
+        return TRUE;
+    }
+
+#if CONFIG_REQUIRE_ADMIN
+    WCHAR path[MAX_PATH];
+    if (GetModuleFileNameW(NULL, path, MAX_PATH))
+    {
+        SHELLEXECUTEINFOW sei = { sizeof(sei) };
+        sei.lpVerb = L"runas";
+        sei.lpFile = path;
+        sei.hwnd = NULL;
+        sei.nShow = SW_NORMAL;
+        
+        if (ShellExecuteExW(&sei))
+        {
+            ExitProcess(0);
+        }
+        else
+        {
+            ReportFail(L"user denied elevation or it failed.");
+        }
+    }
+#endif
+
+    return FALSE;
 }
