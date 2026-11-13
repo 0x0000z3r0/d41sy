@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include <windows.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 #define IOCTL_READ_ROUTINE  0x80002048
 #define IOCTL_WRITE_ROUTINE 0x8000204C
@@ -113,14 +114,43 @@ BOOL WriteUint32(HANDLE hDevice, uintptr_t address, uint32_t value)
 
 int wmain(int argc, wchar_t* argv[])
 {
-    if (argc != 2)
+    if (argc < 5)
     {
-        printf("[-] Usage: %ls <device path>\n", argv[0]);
+        printf("[-] Usage:\n");
+        printf("    Read:  %ls <device path> read <address> <size (1|2|4)>\n", argv[0]);
+        printf("    Write: %ls <device path> write <address> <size (1|2|4)> <value>\n", argv[0]);
+        return 1;
+    }
+
+    wchar_t* devicePath = argv[1];
+    wchar_t* operation = argv[2];
+    uintptr_t address = (uintptr_t)wcstoull(argv[3], NULL, 16);
+    int size = _wtoi(argv[4]);
+    
+    BOOL isWrite = FALSE;
+    if (_wcsicmp(operation, L"write") == 0)
+    {
+        isWrite = TRUE;
+        if (argc < 6)
+        {
+            printf("[-] Missing value for write operation.\n");
+            return 1;
+        }
+    }
+    else if (_wcsicmp(operation, L"read") != 0)
+    {
+        printf("[-] Invalid operation: %ls. Use 'read' or 'write'.\n", operation);
+        return 1;
+    }
+
+    if (size != 1 && size != 2 && size != 4)
+    {
+        printf("[-] Invalid size: %d. Must be 1, 2, or 4.\n", size);
         return 1;
     }
 
     HANDLE hDevice = CreateFileW(
-        argv[1],
+        devicePath,
         GENERIC_READ | GENERIC_WRITE,
         0,
         NULL,
@@ -135,23 +165,66 @@ int wmain(int argc, wchar_t* argv[])
         return 1;
     }
 
-    uint8_t value;
-    if (!ReadUint8(hDevice, 0x10000000, &value))
-    {
-        printf("[-] Failed to read value. Error: %lu\n", GetLastError());
-        return 1;
-    }
-    printf("[+] Value: %d\n", value);
-
-    uint16_t value16;
-    if (!ReadUint16(hDevice, 0x10000000, &value16))
-    {
-        printf("[-] Failed to read value. Error: %lu\n", GetLastError());
-        return 1;
-    }
-    printf("[+] Value: %d\n", value16);
-
     printf("[+] Successfully obtained handle to device interface.\n");
+
+    if (isWrite)
+    {
+        uint32_t value = (uint32_t)wcstoul(argv[5], NULL, 16);
+        BOOL success = FALSE;
+        
+        if (size == 1)
+            success = WriteUint8(hDevice, address, (uint8_t)value);
+        else if (size == 2)
+            success = WriteUint16(hDevice, address, (uint16_t)value);
+        else if (size == 4)
+            success = WriteUint32(hDevice, address, value);
+
+        if (!success)
+        {
+            printf("[-] Failed to write value. Error: %lu\n", GetLastError());
+        }
+        else
+        {
+            printf("[+] Successfully wrote 0x%X to 0x%llX\n", value, (unsigned long long)address);
+        }
+    }
+    else
+    {
+        BOOL success = FALSE;
+        uint32_t value = 0;
+
+        if (size == 1)
+        {
+            uint8_t val8;
+            success = ReadUint8(hDevice, address, &val8);
+            value = val8;
+        }
+        else if (size == 2)
+        {
+            uint16_t val16;
+            success = ReadUint16(hDevice, address, &val16);
+            value = val16;
+        }
+        else if (size == 4)
+        {
+            success = ReadUint32(hDevice, address, &value);
+        }
+
+        if (!success)
+        {
+            printf("[-] Failed to read value. Error: %lu\n", GetLastError());
+        }
+        else
+        {
+            if (size == 1)
+                printf("[+] Read value: 0x%02X\n", value);
+            else if (size == 2)
+                printf("[+] Read value: 0x%04X\n", value);
+            else if (size == 4)
+                printf("[+] Read value: 0x%08X\n", value);
+        }
+    }
+
     CloseHandle(hDevice);
     return 0;
 }

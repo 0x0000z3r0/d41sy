@@ -25,6 +25,13 @@ add_executable(sysinfo-demo sysinfo.c)
 target_compile_definitions(sysinfo-demo PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN)
 target_link_libraries(sysinfo-demo PRIVATE ntdll)
 
+add_executable(escalation-demo escalation.c)
+target_compile_definitions(escalation-demo PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN)
+target_link_libraries(escalation-demo PRIVATE advapi32)
+
+add_executable(exploit-demo exploit.c)
+target_compile_definitions(exploit-demo PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN)
+
 add_executable(ioctl-demo ioctl.c)
 target_compile_definitions(ioctl-demo PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN)
 target_link_libraries(ioctl-demo PRIVATE ntdll)
