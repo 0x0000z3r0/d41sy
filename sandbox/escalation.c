@@ -1,4 +1,5 @@
 #include <windows.h>
+#include <shellapi.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -21,7 +22,9 @@ void RelaunchAsAdmin()
     wchar_t path[MAX_PATH];
     GetModuleFileNameW(NULL, path, MAX_PATH);
 
-    SHELLEXECUTEINFOW sei = { sizeof(sei) };
+    SHELLEXECUTEINFOW sei;
+    memset(&sei, 0, sizeof(sei));
+    sei.cbSize = sizeof(sei);
     sei.lpVerb = L"runas";
     sei.lpFile = path;
     sei.nShow = SW_NORMAL;

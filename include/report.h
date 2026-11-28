@@ -8,7 +8,8 @@ typedef enum REPORT_LEVEL
 {
     REPORT_LEVEL_INFO = 0,
     REPORT_LEVEL_SUCCESS = 1,
-    REPORT_LEVEL_FAIL = 2
+    REPORT_LEVEL_FAIL = 2,
+    REPORT_LEVEL_BLOSSOM = 3
 } REPORT_LEVEL;
 
 typedef struct REPORT_ENTRY
@@ -37,3 +38,4 @@ BOOL ReportSnapshot(REPORT_LINE* lines, LONG capacity, LONG* outCount);
 void ReportInfo(PCWSTR format, ...);
 void ReportSuccess(PCWSTR format, ...);
 void ReportFail(PCWSTR format, ...);
+void ReportBlossom(PCWSTR format, ...);

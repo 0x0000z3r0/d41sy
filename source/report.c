@@ -188,3 +188,11 @@ void ReportFail(PCWSTR format, ...)
     ReportWriteV(REPORT_LEVEL_FAIL, L"[!] ", format, args);
     va_end(args);
 }
+
+void ReportBlossom(PCWSTR format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    ReportWriteV(REPORT_LEVEL_BLOSSOM, L"[\x2741] ", format, args);
+    va_end(args);
+}

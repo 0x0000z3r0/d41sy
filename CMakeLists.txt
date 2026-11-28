@@ -14,8 +14,26 @@ set(BIN_NAME flourish)
 file(GLOB D41SY_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/source/*.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/*.cpp")
+list(REMOVE_ITEM D41SY_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/source/daisy.c")
 
 add_subdirectory(sandbox)
+
+add_library(daisy SHARED 
+    source/daisy.c 
+    source/report.c 
+    source/dkom.c 
+    source/driver.c 
+    source/sysinfo.c 
+    source/ntdll.c
+)
+target_include_directories(daisy PRIVATE include)
+target_compile_definitions(daisy PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN)
+target_link_libraries(daisy PRIVATE advapi32 ntdll)
+
+add_custom_command(TARGET daisy POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy "$<TARGET_FILE:daisy>" "${CMAKE_CURRENT_BINARY_DIR}/d41sy.dll"
+    COMMENT "Copying daisy.dll to d41sy.dll..."
+)
 
 add_executable(${FLR_NAME} source/flourish.asm)
 set_target_properties(${FLR_NAME} PROPERTIES
@@ -32,7 +50,7 @@ add_executable(${EXE_NAME} WIN32
     daisy.rc
     daisy.manifest
 )
-add_dependencies(${EXE_NAME} ${FLR_NAME})
+add_dependencies(${EXE_NAME} ${FLR_NAME} daisy)
 
 target_include_directories(${EXE_NAME} PRIVATE include)
 target_compile_definitions(${EXE_NAME} PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN "EXE_IMAGE_NAME=\"${EXE_NAME}.exe\"")

@@ -17,6 +17,7 @@ flourish PROC
     jmp entry
 
 szGetProcAddress      db "GetProcAddress", 0
+szLoadLibraryW         db "LoadLibraryW", 0
 
 szOpenMutexW           db "OpenMutexW", 0
 szOpenFileMappingW     db "OpenFileMappingW", 0
@@ -28,9 +29,9 @@ szGetLastError         db "GetLastError", 0
 ALIGN 8
 wszMutex dw 'L','o','c','a','l','\','D','4','1','S','Y','.','R','e','p','o','r','t','.','M','u','t','e','x', 0
 wszMapping dw 'L','o','c','a','l','\','D','4','1','S','Y','.','R','e','p','o','r','t', 0
-wszMsgStart dw '[', 273Fh, ']',' ','s','t','a','r','t','e','d',' ','t','o',' ','t','h','r','i','v','e', 0
+wszMsgStart dw '[', 273Fh, ']',' ','i','n','j','e','c','t','i','n','g',' ','d','4','1','s','y','.','d','l','l','.','.','.', 0
 wszMsgError dw '[', 273Fh, ']',' ','e','r','r','o','r',' ','o','c','c','u','r','r','e','d', 0
-wszMsgEnd dw '[', 273Fh, ']',' ','w','i','l','t','i','n','g','.','.','.','.', 0
+wszMsgEnd dw '[', 273Fh, ']',' ','d','4','1','s','y','.','d','l','l',' ','i','n','j','e','c','t','e','d', 0
 
 ALIGN 16
 entry:
@@ -46,6 +47,8 @@ entry:
     mov [rsp+220h], r13
     mov [rsp+228h], r14
     mov [rsp+230h], r15
+
+    mov [rbp-120], rcx      ; Save lpParameter (DLL path)
 
     ; 1. Get Kernel32 Base
     mov rax, gs:[60h]
@@ -98,6 +101,12 @@ entry:
     mov rax, [rbp-16]
     call rax
     mov [rbp-104], rax
+    ; LoadLibraryW
+    mov rcx, [rbp-8]
+    lea rdx, [szLoadLibraryW]
+    mov rax, [rbp-16]
+    call rax
+    mov [rbp-112], rax
 
     ; Open Mutex
     mov rcx, 00100001h      ; SYNCHRONIZE | MUTEX_MODIFY_STATE
@@ -132,7 +141,12 @@ entry:
     jz Cleanup
 
     ; Write Start Message
-    Report 1, wszMsgStart
+    Report 3, wszMsgStart
+
+    ; Load d41sy.dll
+    mov rcx, [rbp-120] ; lpParameter (DLL path)
+    mov rax, [rbp-112] ; LoadLibraryW
+    call rax
 
     jmp SuccessOut
 
@@ -146,7 +160,7 @@ ErrorOut:
 
 SuccessOut:
     ; Write End Message
-    Report 0, wszMsgEnd
+    Report 3, wszMsgEnd
 
 Cleanup:
     mov rsi, [rsp+200h]

@@ -11,6 +11,7 @@
 #include "ntdll.h"
 #include "privilege.h"
 #include "loader.h"
+#include "dkom.h"
 
 static LONG g_drawnCount = -1;
 
@@ -161,8 +162,6 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previousInstance, PWSTR comman
     {
         FlourishProcess(pid);
     }
-        
-    SysinfoGetKernelBase();
     
     RenderIfNeeded(TRUE);
     SetTimer(window, CONFIG_TIMER_ID, CONFIG_TIMER_MS, NULL);

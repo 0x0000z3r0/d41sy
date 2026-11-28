@@ -52,6 +52,14 @@ static void OverlayColorForLevel(LONG level, FLOAT* red, FLOAT* green, FLOAT* bl
         return;
     }
 
+    if (level == REPORT_LEVEL_BLOSSOM)
+    {
+        *red = CONFIG_COLOR_BLOSSOM_R;
+        *green = CONFIG_COLOR_BLOSSOM_G;
+        *blue = CONFIG_COLOR_BLOSSOM_B;
+        return;
+    }
+
     *red = CONFIG_COLOR_INFO_R;
     *green = CONFIG_COLOR_INFO_G;
     *blue = CONFIG_COLOR_INFO_B;

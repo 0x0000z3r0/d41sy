@@ -4,3 +4,4 @@
 IDR_LOGO RCDATA "assets\\logo.png"
 IDR_FLOURISH RCDATA "build\\flourish.bin"
 IDR_FERTILIZER RCDATA "assets\\fertilizer.mp4"
+IDR_DAISY RCDATA "build\\d41sy.dll"
